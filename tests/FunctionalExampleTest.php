@@ -33,6 +33,10 @@ class FunctionalExampleTest extends TestCase
 
     public function testQueryExampleWithOpenBasedirRestrictedReturnsDefaultValue()
     {
+        if (DIRECTORY_SEPARATOR === '\\' && !$this->canExecute(escapeshellarg(PHP_BINARY) . ' -dopen_basedir=' . escapeshellarg(dirname(__DIR__)) . ' -r "exit(@fopen(\'nul\', \'r\') ? 0 : 1);"')) {
+            $this->markTestSkipped('Not supported on Windows due to https://github.com/php/php-src/security/advisories/GHSA-9f67-6fw4-hpfp');
+        }
+
         $output = $this->execExample(escapeshellarg(PHP_BINARY) . ' -dopen_basedir=' . escapeshellarg(dirname(__DIR__)) . ' query.php');
 
         $this->assertEquals('value' . "\n" . '42' . "\n", $output);
@@ -53,6 +57,10 @@ class FunctionalExampleTest extends TestCase
     {
         if (!$this->canExecute('php-cgi --version') || !$this->canExecute('php --version')) {
             $this->markTestSkipped('Unable to execute "php-cgi" or "php"');
+        }
+
+        if (DIRECTORY_SEPARATOR === '\\' && !$this->canExecute(escapeshellarg(PHP_BINARY) . ' -dopen_basedir=' . escapeshellarg(dirname(__DIR__)) . ' -r "exit(@fopen(\'nul\', \'r\') ? 0 : 1);"')) {
+            $this->markTestSkipped('Not supported on Windows due to https://github.com/php/php-src/security/advisories/GHSA-9f67-6fw4-hpfp');
         }
 
         $output = $this->execExample('php-cgi -dopcache.jit=off -dopen_basedir=' . escapeshellarg(dirname(__DIR__)) . ' query.php');
